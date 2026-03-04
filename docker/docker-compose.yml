@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  orthanc:
+    build: ./orthanc
+    container_name: dicom-gateway-orthanc
+    ports:
+      - "4242:4242"  # DICOM port
+      - "8042:8042"  # HTTP port
+    volumes:
+      - orthanc_data:/var/lib/orthanc/db
+      - orthanc_images:/var/lib/orthanc/images
+    environment:
+      - ORTHANC_NAME=DicomGatewayOrthanc
+    networks:
+      - dicom-network
+    restart: unless-stopped
+
+  dicom-gateway:
+    build: ../
+    container_name: dicom-gateway-app
+    ports:
+      - "11112:11112"  # Gateway DICOM port
+    volumes:
+      - ../storage:/app/storage
+      - ../temp:/app/temp
+      - ../logs:/app/logs
+    environment:
+      - ORTHANC_URL=http://orthanc:8042
+      - ORTHANC_USERNAME=orthanc
+      - ORTHANC_PASSWORD=orthanc
+    depends_on:
+      - orthanc
+    networks:
+      - dicom-network
+    restart: unless-stopped
+
+volumes:
+  orthanc_data:
+  orthanc_images:
+
+networks:
+  dicom-network:
+    driver: bridge

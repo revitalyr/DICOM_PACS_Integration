@@ -1,0 +1,189 @@
+﻿Для этого оффера **Principal C++ Engineer (DICOM / PACS Integration)** лучший демо-проект — **не абстрактный “DICOM viewer”**, а **инженерно-реалистичный, инфраструктурный mini-PACS / DICOM gateway**, который прямо мапится на их **requirements + responsibilities**.
+
+Ниже — **оптимальный демо-проект уровня Principal**, который можно реально показать GlobalLogic.
+
+---
+
+## 🎯 Цель демо-проекта
+
+Показать, что ты **уже делаешь ровно то**, что от тебя ожидают:
+
+* C++17/20
+* DCMTK
+* DICOM networking (C-STORE / C-FIND / C-MOVE)
+* Интеграция с PACS (Orthanc)
+* Юнит-тесты ≥80%
+* Архитектура под migration / extensibility
+* FFmpeg pipeline (пусть минимальный)
+* Linux tooling, build, CI mindset
+
+---
+
+## 🧠 Концепция проекта
+
+### **DICOM Gateway & Media Export Service**
+
+> Headless C++ service that receives DICOM studies from PACS, validates & routes them, and exports imaging data to external systems with optional media transcoding.
+
+**Это ровно то, что у них в job responsibilities.**
+
+---
+
+## 🧱 Архитектура (что показать как Principal)
+
+![Image](https://www.researchgate.net/publication/318929019/figure/fig1/AS%3A530167575609344%401503413208179/Typical-PACS-instance-architecture.png)
+
+![Image](https://www.saravanansubramanian.com/assets/images/dicom/dicomqueryretrievetutorial/DICOM%20C%20MOVE%20Operation.jpg)
+
+![Image](https://miro.medium.com/1%2Aojirgz0mjn7ZpAWHnUifgA.png)
+
+![Image](https://fiverr-res.cloudinary.com/images/q_auto%2Cf_auto/gigs2/373274464/original/d504cd6f486f7e3c6d2fb36be33dc5924c1f1205/deploy-healthcare-orthanc-dicom-pacs-server.png)
+
+### High-level components
+
+```
+┌────────────┐      ┌──────────────┐
+│  PACS      │◄────►│ DICOM Client  │  (DCMTK)
+│ (Orthanc)  │      └──────┬───────┘
+└────────────┘             │
+                            ▼
+                  ┌──────────────────┐
+                  │ Study Processor   │
+                  │  - validation     │
+                  │  - routing        │
+                  └──────┬───────────┘
+                          │
+        ┌─────────────────┼─────────────────┐
+        ▼                 ▼                 ▼
+┌────────────┐   ┌────────────────┐  ┌──────────────┐
+│ DICOM FS   │   │ Media Exporter │  │ REST Adapter │
+│ Storage    │   │ (FFmpeg)       │  │ (mock)       │
+└────────────┘   └────────────────┘  └──────────────┘
+```
+
+---
+
+## 🔧 Технологический стек (прямое попадание в вакансию)
+
+| Требование   | Как закрываешь                                    |
+| ------------ | ------------------------------------------------- |
+| C++17/20     | modern C++ (RAII, smart ptrs, chrono, filesystem) |
+| DCMTK        | DIMSE, DcmDataset, DcmFileFormat                  |
+| PACS         | Orthanc Docker                                    |
+| Networking   | C-STORE / C-FIND / C-MOVE                         |
+| Unit tests   | GoogleTest + mocks                                |
+| Linux        | gcc/clang, CMake                                  |
+| FFmpeg       | DICOM → PNG → MP4                                 |
+| Architecture | layered + clean boundaries                        |
+
+---
+
+## 📦 Репозиторий (как он должен выглядеть)
+
+```
+dicom-gateway/
+├── CMakeLists.txt
+├── README.md
+├── docker/
+│   └── orthanc/
+├── src/
+│   ├── dicom/
+│   │   ├── DicomClient.cpp
+│   │   ├── DicomServer.cpp
+│   │   └── DicomToolkitAdapter.h
+│   ├── pacs/
+│   │   └── OrthancConnector.cpp
+│   ├── processing/
+│   │   ├── StudyRouter.cpp
+│   │   └── ValidationRules.cpp
+│   ├── media/
+│   │   └── FfmpegTranscoder.cpp
+│   ├── networking/
+│   │   └── ClientServerSession.cpp
+│   └── main.cpp
+├── tests/
+│   ├── dicom/
+│   ├── processing/
+│   └── media/
+└── docs/
+    └── architecture.md
+```
+
+---
+
+## 🧪 Юнит-тесты (очень важно)
+
+Покажи **не “есть тесты”**, а **как ты думаешь**:
+
+* DCMTK wrapped behind interface → mockable
+* Test:
+
+  * DICOM dataset validation
+  * Routing logic
+  * Error handling (association rejected, timeout)
+  * FFmpeg pipeline invocation (mock)
+
+Coverage badge: **~80%**
+
+---
+
+## 🔁 Migration-story (killer feature)
+
+Добавь документ:
+
+```
+docs/dcmtk_migration.md
+```
+
+С содержанием:
+
+* Breaking API changes DCMTK X → Y
+* Adapter layer
+* Compiler warnings fixed
+* ABI considerations
+
+🔥 Это **прямо первая строчка их responsibilities**.
+
+---
+
+## 📜 README.md (что должен увидеть рекрутер за 2 минуты)
+
+```md
+## DICOM Gateway & Media Export Service (C++17)
+
+- DICOM networking via DCMTK (C-STORE, C-FIND, C-MOVE)
+- PACS integration (Orthanc)
+- Modular architecture for toolkit migration
+- Unit test coverage ~80% (GoogleTest)
+- FFmpeg-based media export pipeline
+- Linux / CMake / modern C++
+
+This project demonstrates production-grade DICOM/PACS integration
+and extensible media processing architecture.
+```
+
+---
+
+## 🧠 Почему это демо **Principal-уровня**
+
+* Не UI
+* Не viewer
+* Не toy-parser
+* Архитектура → migration → testing → integration
+* Решает **реальные клинические workflows**
+
+---
+
+## 📨 Как использовать при подаче
+
+В Cover Letter:
+
+> “I’ve built a small but production-oriented C++17 DICOM gateway demonstrating DCMTK migration strategy, PACS integration (Orthanc), DIMSE workflows, and FFmpeg-based media export with high unit-test coverage.”
+
+Если хочешь — в следующем шаге я могу:
+
+* ✍️ написать **идеальный Cover Letter под GlobalLogic**
+* 🧩 помочь **сузить проект до 1–2 недель реализации**
+* 🔍 подсказать, **какие части можно mock’нуть**, чтобы не утонуть
+
+Скажи, что именно делаем дальше.
