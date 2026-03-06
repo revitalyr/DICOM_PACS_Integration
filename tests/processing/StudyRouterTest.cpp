@@ -3,7 +3,7 @@
 
 import common;
 import study_router;
-import dicom_toolkit_adapter; // Импортируем модуль, чтобы базовый класс был определен
+import dicom_toolkit_adapter; // Import module so base class is defined
 
 using namespace dicom_gateway;
 using ::testing::_;
@@ -11,7 +11,7 @@ using ::testing::Return;
 using ::testing::Invoke;
 
 // Mock DICOM toolkit adapter for testing filters
-// Эта версия соответствует актуальному интерфейсу IDicomToolkitAdapter
+// This version matches the actual IDicomToolkitAdapter interface
 class MockDicomToolkitAdapter : public IDicomToolkitAdapter {
 public:
     MOCK_METHOD(Expected<String>, get_string_value, (const DcmDataset* dataset, const String& tag_str), (override));

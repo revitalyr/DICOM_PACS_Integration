@@ -115,10 +115,23 @@ target_link_libraries(dicom_gateway PRIVATE
     dicom_gateway_lib
 )
 
+# --- Demo executable target ---
+add_executable(dicom_gateway_demo demo_main.cpp)
+
+# Link libraries for demo
+target_link_libraries(dicom_gateway_demo PRIVATE
+    dicom_gateway_lib
+    GTest::gtest GTest::gtest_main GTest::gmock GTest::gmock_main
+)
+
 # --- Test executable target ---
 add_executable(dicom_gateway_tests
+    tests/processing/ValidationRulesTest.cpp
     tests/processing/StudyRouterTest.cpp
     tests/dicom/DicomClientTest.cpp
+    tests/dicom/DicomToolkitAdapterTest.cpp
+    tests/pacs/OrthancConnectorTest.cpp
+    tests/integration/IntegrationTest.cpp
     src/test_globals.cpp
 )
 
@@ -131,7 +144,7 @@ include(GoogleTest)
 gtest_discover_tests(dicom_gateway_tests)
 
 # --- Installation ---
-install(TARGETS dicom_gateway dicom_gateway_tests DESTINATION bin)
+install(TARGETS dicom_gateway dicom_gateway_demo dicom_gateway_tests DESTINATION bin)
 
 # --- Code coverage (Optional) ---
 if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
